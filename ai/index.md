@@ -1,0 +1,15 @@
+# Codeberg Issue Conventions
+
+Conventions for raising Codeberg issues from a winter workspace. See [`../index.md`](../index.md) at the extension root for the overall layout and what this extension provides.
+
+## Documents
+
+| Document | When to read |
+|----------|--------------|
+| [Issue Format](./issue-format.md) | Drafting an issue body; reviewing an issue someone else wrote |
+| [Repo Selection](./repo-selection.md) | Deciding which Codeberg repository an issue belongs to |
+| [Tea CLI Cheatsheet](./tea-cli.md) | Filing, listing, or viewing issues from the command line |
+
+## Principle
+
+Issues are written so a future agent (human or AI) can pick one up cold and start work without re-asking the author for context. Every issue states **what** behavior changes, **how you'd know** it changed (acceptance criteria), and **where** in the codebase to look. Anything missing from those three slots is a defect in the issue.

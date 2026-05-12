@@ -1,0 +1,102 @@
+---
+description: Create a Codeberg issue. Use when the user is requesting to raise a core winter issue.
+model: sonnet
+allowed-tools: Bash, Read, Write, Edit, Glob, Grep, AskUserQuestion
+---
+
+Create a Codeberg issue.
+
+Read `winter-codeberg:/ai/issue-format.md` for the format spec and `winter-codeberg:/ai/repo-selection.md` for the target-repo rule before drafting. Use `winter-codeberg:/ai/tea-cli.md` as the reference for the actual `tea` invocations.
+
+## Argument Parsing
+
+Parse `$ARGUMENTS` as a freeform description of the issue. Examples:
+
+- `/wc-issue Add winter ws checkout that resets a worktree to a remote branch`
+- `/wc-issue Bug: ws connect silently fails when the remote branch doesn't exist yet`
+- `/wc-issue Spike — evaluate switching from tea to forgejo-cli for issue management`
+
+If `$ARGUMENTS` is empty, ask the user for the description before proceeding.
+
+## Step 1: Determine the target repo
+
+Apply the rule documented in `winter-codeberg:/ai/repo-selection.md`. Don't restate the rule here — read that file and follow it exactly.
+
+Ask the user to confirm:
+
+- "File against `<inferred>`" (Recommended)
+- "Let me specify a different repo"
+
+If the user picks "specify", collect `<owner>/<name>` and use it verbatim.
+
+## Step 2: Verify tea auth and repo access
+
+Run a fast read-only check before drafting:
+
+```
+tea issue list --repo <target> --state open
+```
+
+If this returns `401 Unauthorized` → tell the user to run `tea login add --name codeberg --url https://codeberg.org --token <token>` and stop.
+
+If this returns `Cannot find repository` → tell the user the repo doesn't exist on Codeberg, ask whether to (a) create it via web UI and re-run, or (b) change the target repo.
+
+If it succeeds (even with zero issues), continue.
+
+## Step 3: Draft the issue
+
+Generate a title and body following `winter-codeberg:/ai/issue-format.md` exactly. Fill from:
+
+- `$ARGUMENTS` (the user's seed description)
+- The current conversation context (what they've been working on, what motivated this issue)
+- Codebase knowledge — name actual files, commands, and line numbers where applicable. Use `Grep` and `Read` against the relevant worktree or extension directory to find concrete references.
+
+The body must include in order: YAML metadata block, Context, Current Behavior, Desired Behavior, Acceptance Criteria checklist, Out of Scope (when meaningful), References. Omit a section only when the format spec says you may.
+
+Write the draft to a temp file: `/tmp/wc-issue-<timestamp>.md`. Show the user the title and the full body and ask them to pick:
+
+- "File this issue as drafted" (Recommended)
+- "Let me edit the body before filing"
+- "Cancel"
+
+If they pick edit, open the temp file for them to revise. They re-confirm after.
+
+## Step 4: Pick labels
+
+From the issue's YAML metadata, compute the canonical label set:
+
+- `type:<type>` — always
+- `complexity:<complexity>` — always
+
+Probe which of these exist on the target repo:
+
+```
+tea labels list --repo <target>
+```
+
+Keep only labels that actually exist on the target. If any of the canonical labels are missing, tell the user which ones will be skipped and offer to file without them or stop so they can create the labels first.
+
+## Step 5: File the issue
+
+```
+tea issue create \
+  --repo <target> \
+  --login codeberg \
+  --title "<title>" \
+  --description "$(cat /tmp/wc-issue-<timestamp>.md)" \
+  --labels "<comma-separated-existing-labels>"
+```
+
+Capture stdout. The last line typically contains the issue URL.
+
+If `tea` returns 504 / timeout, run `tea issue list --repo <target> --state open --limit 5` to check whether the issue was actually created (Codeberg sometimes creates the issue but times out on the response). Report what you find — don't blindly retry.
+
+## Step 6: Report
+
+Tell the user:
+
+- The issue URL
+- The labels actually applied (and any canonical labels that were skipped because they don't exist on the repo)
+- The path to the temp draft file in case they want to keep a local copy
+
+$ARGUMENTS
