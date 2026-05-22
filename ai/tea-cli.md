@@ -2,6 +2,8 @@
 
 Just the things specific to filing issues against Codeberg via `/wc-issue`. The agent already knows `tea`'s general surface.
 
+Workspace-wide conventions live in `workspace:/ai/codeberg.md` (canonical label set with colors, capability matrix for what `tea issues` supports vs. requires Forgejo API). Read both.
+
 ## One-time setup
 
 ```
@@ -23,7 +25,52 @@ tea issue create \
   --labels "type:feature,complexity:small"
 ```
 
-Labels must already exist on the target repo. `tea issue create --labels` rejects any label that isn't defined — use `tea labels list` first to probe, and drop missing labels rather than erroring out.
+Labels must already exist on the target repo. `tea issue create --labels` rejects any label that isn't defined. **Prefer bootstrapping** the canonical workspace label set when a label is missing rather than silently dropping it (see *Bootstrapping the canonical label set* below). Fall back to dropping the label only if the user declines.
+
+## Viewing an existing issue
+
+`tea` does **not** have an `issue show` / `issue view` subcommand — both fail. Use `tea issues` with explicit fields:
+
+```
+# get one issue's body + metadata
+tea issues --repo <owner>/<name> --fields title,body,labels,state --output yaml <N>
+
+# or list with bodies
+tea issues list --repo <owner>/<name> --fields title,body --output yaml
+```
+
+`--output yaml` (or `json`) is essential for multi-line bodies — the default human renderer truncates. Singular vs plural matters: it is `tea issues`, not `tea issue`.
+
+## Bootstrapping the canonical label set
+
+The workspace's canonical label set lives in `workspace:/ai/codeberg.md` (label name + hex color). When `tea issue create` rejects a label as undefined, **offer to create the canonical set** rather than silently dropping:
+
+```
+tea labels create --repo <owner>/<name> --name "type:feature"     --color "0e8a16"
+tea labels create --repo <owner>/<name> --name "type:bug"         --color "d73a4a"
+tea labels create --repo <owner>/<name> --name "complexity:small" --color "c5def5"
+# … etc. — full list in workspace:/ai/codeberg.md
+```
+
+The user shouldn't have to do this by hand for a fresh repo, and the canonical set keeps colors consistent across the ecosystem.
+
+## Re-labeling or editing an existing issue
+
+`tea` lacks `issue edit` / `issue label` subcommands. Use the Forgejo HTTP API directly:
+
+```
+# add a label
+curl -sS -X POST \
+  -H "Authorization: token $(tea login list --output yaml | yq '.[0].token')" \
+  -H "Content-Type: application/json" \
+  https://codeberg.org/api/v1/repos/<owner>/<name>/issues/<N>/labels \
+  -d '{"labels":[<label-id-int>]}'
+
+# label IDs come from:
+tea labels --repo <owner>/<name> --output yaml | yq '.[] | {name, id}'
+```
+
+Confirm with the user before mutating an existing issue.
 
 ## Codeberg-specific failure modes
 

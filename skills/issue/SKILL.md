@@ -1,12 +1,13 @@
 ---
 description: Create a Codeberg issue. Use when the user is requesting to raise a core winter issue.
 model: sonnet
+argument-hint: "<freeform description>"
 allowed-tools: Bash, Read, Write, Edit, Glob, Grep, AskUserQuestion
 ---
 
 Create a Codeberg issue.
 
-Read `winter-codeberg:/ai/issue-format.md` for the format spec and `winter-codeberg:/ai/repo-selection.md` for the target-repo rule before drafting. Use `winter-codeberg:/ai/tea-cli.md` as the reference for the actual `tea` invocations.
+Read `winter-codeberg:/ai/issue-format.md` for the format spec, `winter-codeberg:/ai/repo-selection.md` for the target-repo rule, and `winter-codeberg:/ai/tea-cli.md` for the actual `tea` invocations (including how to view an existing issue, bootstrap missing labels, and re-label an existing issue). Also consult `workspace:/ai/codeberg.md` for the canonical label set and the capability matrix.
 
 ## Argument Parsing
 
@@ -74,7 +75,15 @@ Probe which of these exist on the target repo:
 tea labels list --repo <target>
 ```
 
-Keep only labels that actually exist on the target. If any of the canonical labels are missing, tell the user which ones will be skipped and offer to file without them or stop so they can create the labels first.
+If any canonical labels are missing, **offer to bootstrap them** using the workspace canonical color set (in `workspace:/ai/codeberg.md` and summarized in `winter-codeberg:/ai/tea-cli.md`):
+
+```
+tea labels create --repo <target> --name "type:feature"     --color "0e8a16"
+tea labels create --repo <target> --name "complexity:small" --color "c5def5"
+# … etc. for any of the canonical labels not yet present
+```
+
+Ask the user with `AskUserQuestion` whether to (a) bootstrap the missing labels and continue, (b) file without them, or (c) stop. Default to bootstrapping when the user hasn't explicitly opted out — a fresh repo shouldn't make every contributor recreate the canonical set by hand.
 
 ## Step 5: File the issue
 

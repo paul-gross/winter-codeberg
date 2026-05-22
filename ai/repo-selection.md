@@ -22,7 +22,13 @@ In rough order of strength:
 
 - **File paths in the conversation** — edits or reads in `alpha/winter-codeberg/`, `beta/winter-product/`, or `.winter/ext/<name>/` map directly to the corresponding project.
 - **Repo names mentioned by name** — "the winter-codeberg extension", "winter-cli's connect command".
-- **Components or commands discussed** — `winter ws connect` → `pgross/winter` (the CLI lives there); `/wc-issue` → `pgross/winter-codeberg`.
+- **Components or commands discussed** — map mention → target repo:
+  - `winter` CLI commands (`winter ws *`, `winter repo *`, `winter dashboard`) → `pgross/winter`
+  - `/wc-issue`, codeberg conventions, issue format → `pgross/winter-codeberg`
+  - `/wf-blizzard`, `/wf-thaw`, `/wf-cold-review`, `/wf-harness-review`, `/wf-commit`, blizzard team agents (architect, developer, …) → `pgross/winter-workflow`
+  - `/wp-refine`, `/wp-todo`, backlog / work-item model → `pgross/winter-product`
+  - `./up` / `./down` / `./status`, tmux service orchestration, `workflow.sh` → `pgross/winter-service-tmux`
+  - Python conventions (DI, repository pattern, error handling), exemplars → `pgross/winter-harness`
 - **Workflow position** — if the user just finished work in a worktree, that worktree's project is the most likely target.
 
 If multiple signals point to different repos, surface the candidates at confirmation rather than picking blindly.
