@@ -9,6 +9,7 @@ Conventions for raising Codeberg issues from a winter workspace. See [`../index.
 | [Issue Format](./issue-format.md) | Drafting an issue body; reviewing an issue someone else wrote |
 | [Repo Selection](./repo-selection.md) | Deciding which Codeberg repository an issue belongs to |
 | [Tea CLI Cheatsheet](./tea-cli.md) | Filing, listing, or viewing issues from the command line |
+| [Injection Tests](./injection-tests.md) | Manually exercising the `/wc-issue` Safety guard after touching `skills/issue/SKILL.md` |
 
 ## Principle
 
