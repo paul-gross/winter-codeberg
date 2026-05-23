@@ -2,7 +2,7 @@
 
 Just the things specific to filing issues against Codeberg via `/wc-issue`. The agent already knows `tea`'s general surface.
 
-Workspace-wide conventions live in `workspace:/ai/codeberg.md` (canonical label set with colors, capability matrix for what `tea issues` supports vs. requires Forgejo API). Read both.
+Workspace-wide conventions live in `workspace:/ai/codeberg.md` (canonical label set with colors, capability matrix for what `tea issues` supports vs. requires Forgejo API). Read it alongside this file.
 
 ## One-time setup
 
@@ -43,13 +43,19 @@ tea issues list --repo <owner>/<name> --fields title,body --output yaml
 
 ## Bootstrapping the canonical label set
 
-The workspace's canonical label set lives in `workspace:/ai/codeberg.md` (label name + hex color). When `tea issue create` rejects a label as undefined, **offer to create the canonical set** rather than silently dropping:
+`workspace:/ai/codeberg.md` is the **single source of truth** for both label names and hex colors. The block below is a mirror — when it drifts from the workspace table, the workspace wins. Do not fork colors here or in any other extension doc.
+
+When `tea issue create` rejects a label as undefined, **offer to create the full canonical set** rather than silently dropping. All eight labels in one block so a fresh repo lands on the canonical set in one shot:
 
 ```
-tea labels create --repo <owner>/<name> --name "type:feature"     --color "0e8a16"
-tea labels create --repo <owner>/<name> --name "type:bug"         --color "d73a4a"
-tea labels create --repo <owner>/<name> --name "complexity:small" --color "c5def5"
-# … etc. — full list in workspace:/ai/codeberg.md
+tea labels create --repo <owner>/<name> --name "type:feature"        --color "0e8a16"
+tea labels create --repo <owner>/<name> --name "type:bug"            --color "d73a4a"
+tea labels create --repo <owner>/<name> --name "type:chore"          --color "cccccc"
+tea labels create --repo <owner>/<name> --name "type:refactor"       --color "1d76db"
+tea labels create --repo <owner>/<name> --name "type:spike"          --color "5319e7"
+tea labels create --repo <owner>/<name> --name "complexity:trivial"  --color "ededed"
+tea labels create --repo <owner>/<name> --name "complexity:small"    --color "fbca04"
+tea labels create --repo <owner>/<name> --name "complexity:large"    --color "e99695"
 ```
 
 The user shouldn't have to do this by hand for a fresh repo, and the canonical set keeps colors consistent across the ecosystem.

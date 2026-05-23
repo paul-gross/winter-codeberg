@@ -75,12 +75,17 @@ Probe which of these exist on the target repo:
 tea labels list --repo <target>
 ```
 
-If any canonical labels are missing, **offer to bootstrap them** using the workspace canonical color set (in `workspace:/ai/codeberg.md` and summarized in `winter-codeberg:/ai/tea-cli.md`):
+If any canonical labels are missing, **offer to bootstrap them**. The single source of truth for names and colors is `workspace:/ai/codeberg.md` — `winter-codeberg:/ai/tea-cli.md` mirrors that table for convenience but defers to the workspace when they disagree. Bootstrap the full canonical set (all 8 labels: 5 types + 3 complexities) in one shot so a fresh repo lands on the reference set, not just the labels this one issue happens to need:
 
 ```
-tea labels create --repo <target> --name "type:feature"     --color "0e8a16"
-tea labels create --repo <target> --name "complexity:small" --color "c5def5"
-# … etc. for any of the canonical labels not yet present
+tea labels create --repo <target> --name "type:feature"        --color "0e8a16"
+tea labels create --repo <target> --name "type:bug"            --color "d73a4a"
+tea labels create --repo <target> --name "type:chore"          --color "cccccc"
+tea labels create --repo <target> --name "type:refactor"       --color "1d76db"
+tea labels create --repo <target> --name "type:spike"          --color "5319e7"
+tea labels create --repo <target> --name "complexity:trivial"  --color "ededed"
+tea labels create --repo <target> --name "complexity:small"    --color "fbca04"
+tea labels create --repo <target> --name "complexity:large"    --color "e99695"
 ```
 
 Ask the user with `AskUserQuestion` whether to (a) bootstrap the missing labels and continue, (b) file without them, or (c) stop. Default to bootstrapping when the user hasn't explicitly opted out — a fresh repo shouldn't make every contributor recreate the canonical set by hand.
