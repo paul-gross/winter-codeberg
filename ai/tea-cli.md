@@ -59,9 +59,12 @@ The user shouldn't have to do this by hand for a fresh repo, and the canonical s
 `tea` lacks `issue edit` / `issue label` subcommands. Use the Forgejo HTTP API directly:
 
 ```
+# the token isn't exposed by `tea logins list` — read it from the on-disk config
+TOKEN=$(yq '.logins[] | select(.name == "codeberg") | .token' ~/.config/tea/config.yml)
+
 # add a label
 curl -sS -X POST \
-  -H "Authorization: token $(tea login list --output yaml | yq '.[0].token')" \
+  -H "Authorization: token $TOKEN" \
   -H "Content-Type: application/json" \
   https://codeberg.org/api/v1/repos/<owner>/<name>/issues/<N>/labels \
   -d '{"labels":[<label-id-int>]}'

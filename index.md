@@ -14,5 +14,6 @@ Files in this extension are addressed with the `winter-codeberg:` prefix — for
 ## Prerequisites
 
 - [`tea`](https://gitea.com/gitea/tea) installed and authenticated against `codeberg.org`. Run `tea login add` once per host before first use.
+- [`yq`](https://github.com/mikefarah/yq) — used by the snippets in `ai/tea-cli.md` to parse `tea`'s YAML output and the `~/.config/tea/config.yml` token.
 
 Full conventions in [ai/index.md](./ai/index.md).
