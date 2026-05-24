@@ -54,8 +54,7 @@ Run a fast read-only check before drafting:
 tea issues list --repo <target> --state open
 ```
 
-(Note the **plural** `tea issues` for query operations — this is an
-upstream tea quirk; see `ai/tea-cli.md`.)
+(`tea issue` and `tea issues` are aliases; this file uses the plural for consistency. Flags must precede positional args — see `ai/tea-cli.md`.)
 
 If this returns `401 Unauthorized` → tell the user to run `tea login add --name codeberg --url https://codeberg.org --token <token>` and stop.
 
