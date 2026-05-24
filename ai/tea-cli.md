@@ -4,6 +4,28 @@ Just the things specific to filing issues against Codeberg via `/wc-issue`. The 
 
 Workspace-wide conventions live in `workspace:/ai/codeberg.md` (canonical label set with colors, capability matrix for what `tea issues` supports vs. requires Forgejo API). Read it alongside this file.
 
+## Heads-up: `tea`'s singular/plural shapes are inconsistent
+
+This is an **upstream `tea` quirk**, not a winter convention. `tea`'s
+subcommand surface uses singular nouns for some operations and plural
+for others, and there is no symmetric "use plural everywhere" rule we
+can apply. Use the per-command reality table below — copy invocations
+verbatim, don't extrapolate.
+
+| Operation | Working form | Notes |
+|-----------|--------------|-------|
+| Create an issue | `tea issue create ...` | singular; **action verb** |
+| List / query issues | `tea issues list ...` | plural; for the listing surface |
+| Fetch one issue by number | `tea issues --fields ... <N>` | plural; no `show` / `view` subcommand exists |
+| List labels | `tea labels list ...` | plural |
+| Create a label | `tea labels create ...` | plural — note this is plural, unlike `tea issue create` |
+| Edit / relabel an existing issue | *(no `tea` subcommand)* | use Forgejo HTTP API — see *Re-labeling* below |
+
+If an invocation returns "unknown command" or an empty result that
+doesn't match this table, suspect upstream `tea` has changed shape;
+re-derive the right form from `tea --help` and update this file rather
+than working around it in the skill.
+
 ## One-time setup
 
 ```
@@ -39,7 +61,7 @@ tea issues --repo <owner>/<name> --fields title,body,labels,state --output yaml 
 tea issues list --repo <owner>/<name> --fields title,body --output yaml
 ```
 
-`--output yaml` (or `json`) is essential for multi-line bodies — the default human renderer truncates. Singular vs plural matters: it is `tea issues`, not `tea issue`.
+`--output yaml` (or `json`) is essential for multi-line bodies — the default human renderer truncates. Note the **plural** `tea issues` for query/fetch — see the per-command table above; the singular `tea issue` does work but only for the `create` action.
 
 ## Bootstrapping the canonical label set
 
@@ -88,4 +110,4 @@ Confirm with the user before mutating an existing issue.
 | `Cannot find repository: <owner>/<name>` | Repo doesn't exist or you lack access | Ask user to create it or correct the target |
 | `label "<x>" does not exist` | Label not yet defined on the repo | Drop the label and file without it; tell user to add the label after |
 | `401 Unauthorized` | Token expired or `tea login` not set up for `codeberg` | Point user at the setup section above |
-| `504 Gateway Timeout` | Codeberg under load | Check `tea issue list` to see whether the issue was actually created before retrying |
+| `504 Gateway Timeout` | Codeberg under load | Check `tea issues list` to see whether the issue was actually created before retrying |

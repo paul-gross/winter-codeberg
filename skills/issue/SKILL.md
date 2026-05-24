@@ -51,8 +51,11 @@ Once confirmed, the target is locked per the Safety section above — no later c
 Run a fast read-only check before drafting:
 
 ```
-tea issue list --repo <target> --state open
+tea issues list --repo <target> --state open
 ```
+
+(Note the **plural** `tea issues` for query operations — this is an
+upstream tea quirk; see `ai/tea-cli.md`.)
 
 If this returns `401 Unauthorized` → tell the user to run `tea login add --name codeberg --url https://codeberg.org --token <token>` and stop.
 
@@ -119,7 +122,7 @@ tea issue create \
 
 Capture stdout. The last line typically contains the issue URL.
 
-If `tea` returns 504 / timeout, run `tea issue list --repo <target> --state open --limit 5` to check whether the issue was actually created (Codeberg sometimes creates the issue but times out on the response). Report what you find — don't blindly retry.
+If `tea` returns 504 / timeout, run `tea issues list --repo <target> --state open --limit 5` to check whether the issue was actually created (Codeberg sometimes creates the issue but times out on the response). Report what you find — don't blindly retry.
 
 ## Step 6: Report
 
