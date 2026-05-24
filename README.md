@@ -27,6 +27,8 @@ Then run `winter ws init`. The skill becomes available as `/wc-issue`.
   tea login add --name codeberg --url https://codeberg.org --token <your-token>
   ```
 
+Run `winter doctor` to verify — this extension contributes probes for the `tea` binary, the `codeberg` login entry, and `codeberg.org` reachability. It's the canonical "is my setup correct?" check before `/wc-issue`.
+
 ## How it works
 
 When you run `/wc-issue <description>`:

@@ -34,6 +34,8 @@ tea login add --name codeberg --url https://codeberg.org --token <personal-acces
 
 Get the token from https://codeberg.org/user/settings/applications → "Generate New Token" with at least the `repository` and `issue` scopes.
 
+**Verify with `winter doctor`.** This extension contributes probes for the `tea` binary, the `codeberg` login entry, and `codeberg.org` reachability — the canonical "is my setup correct?" check before `/wc-issue`. The probe lives at `scripts/doctor.sh` and is registered via `doctor = "scripts/doctor.sh"` in `winter-ext.toml`. Reachability is a `warn`-level probe — a transient network blip won't block `/wc-issue`.
+
 ## Filing an issue
 
 The recommended invocation — `--description` reads from a file to keep multi-line markdown intact without shell-quoting hell:
@@ -104,6 +106,8 @@ tea labels --repo <owner>/<name> --output yaml | yq '.[] | {name, id}'
 Confirm with the user before mutating an existing issue.
 
 ## Codeberg-specific failure modes
+
+If `/wc-issue` fails, run `winter doctor` first — the `tea codeberg login` and `codeberg.org reachable` probes catch standing prerequisite breakage. The table below covers failures that only surface at file-time (token expired mid-session, transient `504`s, label-set drift, repo doesn't exist).
 
 | Error | Cause | Recovery |
 |-------|-------|----------|

@@ -11,9 +11,4 @@ Files in this extension are addressed with the `winter-codeberg:` prefix — for
 - **`/wc-issue` skill** — drafts an issue from `$ARGUMENTS` plus conversation context, picks the target Codeberg repo (see [`ai/repo-selection.md`](./ai/repo-selection.md)), confirms with the user, and files via [`tea`](https://gitea.com/gitea/tea) (the `tea` convention is established by [winter-harness](https://codeberg.org/pgross/winter-harness)).
 - **AI-native issue format** — YAML metadata + Context + Current/Desired Behavior + checklist Acceptance Criteria + Out of Scope + References. Full spec at [`ai/issue-format.md`](./ai/issue-format.md).
 
-## Prerequisites
-
-- [`tea`](https://gitea.com/gitea/tea) installed and authenticated against `codeberg.org`. Run `tea login add` once per host before first use.
-- [`yq`](https://github.com/mikefarah/yq) — used by the snippets in `ai/tea-cli.md` to parse `tea`'s YAML output and the `~/.config/tea/config.yml` token.
-
 Full conventions in [ai/index.md](./ai/index.md).
